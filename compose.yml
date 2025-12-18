@@ -1,0 +1,51 @@
+services:
+  notes_app:
+    build:
+      context: .
+    image: "notes_app:latest"
+    container_name: "notes_app"
+    restart: "unless-stopped"
+
+    environment:
+      - "DB_HOST=notes_db"
+      - "DB_NAME=notes"
+      - "DB_USER=postgres"
+      - "DB_PASS=secure_password"
+      - "APP_USER=admin"
+      - "APP_PASS=admin123"
+
+    ports:
+      - "8080:8080"
+
+    networks:
+      - "notes_net"
+
+    depends_on:
+      - "notes_db"
+
+  notes_db:
+    container_name: "notes_db"
+    image: "docker.io/library/postgres:15-alpine"
+    restart: "unless-stopped"
+
+    environment:
+      - "POSTGRES_USER=postgres"
+      - "POSTGRES_PASSWORD=secure_password"
+      - "POSTGRES_DB=notes"
+
+    networks:
+      - "notes_net"
+
+    volumes:
+      - "db_data:/var/lib/postgresql/data"
+
+    shm_size: 128mb
+
+networks:
+  notes_net:
+    name: "notes_net"
+    driver: bridge
+
+volumes:
+  db_data:
+    name: "notes_db_data"

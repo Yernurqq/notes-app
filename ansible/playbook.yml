@@ -1,0 +1,39 @@
+---
+- name: Provision DevOps Server
+  hosts: all
+  become: yes
+  vars:
+    docker_packages:
+      - docker.io
+      - docker-compose-plugin
+    user_name: "deployer"
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install Docker and dependencies
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ docker_packages }}"
+
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add user to docker group
+      user:
+        name: "{{ user_name }}"
+        groups: docker
+        append: yes
+      ignore_errors: yes
+
+    - name: Install Java (for Jenkins agent if needed)
+      apt:
+        name: openjdk-17-jdk
+        state: present
